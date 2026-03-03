@@ -33,6 +33,12 @@ enum SubscriptionStatus {
   PAUSED
 }
 
+enum AgentStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
 // ── User ─────────────────────────────────────
 // Core user record synced with Supabase Auth.
 // Created on first sign-up (email or OAuth).
@@ -52,6 +58,8 @@ model User {
   subscription Subscription?
   apiUsage     ApiUsage[]
   projects     Project[]
+  agents       AIAgent[]
+  agentTasks   AgentTask[]
 
   @@map("users")
 }
@@ -178,4 +186,68 @@ model Project {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("projects")
+}
+
+// ── AI Agent ─────────────────────────────────
+// Represents an AI Agent within the Command Center.
+// Users can create and manage these agents.
+
+model AIAgent {
+  id           String      @id @default(uuid())
+  userId       String
+  name         String
+  role         String?
+  description  String?
+  personality  String?     // e.g. "Friendly and professional", "Direct and concise"
+  greeting     String?     @db.Text // Custom welcome message shown at start of chat
+  systemPrompt String?     @db.Text
+  model        String      @default("gpt-5")
+  temperature  Float       @default(0.7) // 0.0 = precise, 1.0 = creative
+  apiKey       String?
+  status       AgentStatus @default(ACTIVE)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages AgentMessage[]
+  tasksSent     AgentTask[] @relation("TasksSent")
+  tasksReceived AgentTask[] @relation("TasksReceived")
+
+  @@map("ai_agents")
+}
+
+// ── Agent Message ────────────────────────────
+// Chat history for each AI Agent conversation.
+
+model AgentMessage {
+  id        String   @id @default(uuid())
+  agentId   String
+  role      String   // "user" | "assistant"
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  agent AIAgent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@map("agent_messages")
+}
+
+// ── Agent Task ───────────────────────────────
+// Tracks task delegations between agents.
+
+model AgentTask {
+  id            String    @id @default(uuid())
+  fromAgentId   String
+  toAgentId     String
+  userId        String
+  taskContent   String    @db.Text
+  result        String?   @db.Text
+  status        String    @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED
+  createdAt     DateTime  @default(now())
+  completedAt   DateTime?
+
+  fromAgent AIAgent @relation("TasksSent", fields: [fromAgentId], references: [id], onDelete: Cascade)
+  toAgent   AIAgent @relation("TasksReceived", fields: [toAgentId], references: [id], onDelete: Cascade)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("agent_tasks")
 }

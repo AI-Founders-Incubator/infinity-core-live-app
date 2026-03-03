@@ -35,6 +35,7 @@ export const siteConfig = {
   // ── Dashboard Sidebar ────────────────────────
   dashboardNav: [
     { title: "Dashboard", href: "/dashboard", icon: "LayoutDashboard" },
+    { title: "Command Center", href: "/command-center", icon: "Bot" },
     { title: "Projects", href: "/dashboard/projects", icon: "FolderOpen" },
     { title: "Settings", href: "/dashboard/settings", icon: "Settings" },
     { title: "Billing", href: "/dashboard/billing", icon: "CreditCard" },

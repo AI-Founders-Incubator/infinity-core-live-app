@@ -15,6 +15,7 @@ import {
   X,
   LogOut,
   ChevronLeft,
+  Bot,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -31,6 +32,7 @@ const iconMap: Record<string, React.ElementType> = {
   Users,
   BarChart3,
   FolderOpen,
+  Bot,
 };
 
 interface SidebarProps {

@@ -9,6 +9,7 @@
 import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/layout/sidebar";
 import { UserMenu } from "@/components/layout/user-menu";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getUser } from "@/lib/auth/session";
 import { siteConfig } from "@/lib/config";
 import { getAppConfig } from "@/lib/app-config";
@@ -38,14 +39,17 @@ export default async function DashboardLayout({
         <header className="sticky top-0 z-30 flex h-16 items-center border-b bg-background px-6">
           <div className="flex flex-1 items-center justify-between">
             <h1 className="text-lg font-semibold md:pl-0 pl-12">Dashboard</h1>
-            <UserMenu
-              user={{
-                name: user.name,
-                email: user.email,
-                avatarUrl: user.avatarUrl,
-                role: user.role,
-              }}
-            />
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <UserMenu
+                user={{
+                  name: user.name,
+                  email: user.email,
+                  avatarUrl: user.avatarUrl,
+                  role: user.role,
+                }}
+              />
+            </div>
           </div>
         </header>
 
